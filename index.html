@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selangor SDG and Recycling Map · AITraining2U</title>
+<script src="lang.js"></script><script src="i18n/sdg.js"></script>
+<meta name="description" content="UN Sustainable Development Goals and recycling in Selangor by district and council, from public data, with proposed metrics.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website"><meta property="og:title" content="Selangor SDG and Recycling Map"><meta property="og:description" content="UN Sustainable Development Goals and recycling in Selangor by district and council, from public data, with proposed metrics."><meta property="og:image" content="sdg-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--ink:#14123a;--body:#33325a;--mute:#5f5e82;--line:#e3e2ee;--soft:#f5f5fa;--indigo:#1e1b4b;--pink:#be185d;--orange:#f97316;--bar:#1c5cab;--prev:#86b6ef}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--body);background:var(--soft);font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}a{color:#9d174d}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h1,h2,h3{color:var(--ink);margin:0;text-wrap:balance;line-height:1.25}h2{font-size:1.45rem;font-weight:800;letter-spacing:-.02em}h3{font-size:1.05rem;font-weight:800}
+p{margin:0}
+header{background:radial-gradient(at 0 0,rgba(236,72,153,.28) 0,transparent 50%),radial-gradient(at 100% 100%,rgba(249,115,22,.28) 0,transparent 50%),var(--indigo);color:#e2e1f7}
+.bar{max-width:1320px;margin:0 auto;display:flex;gap:16px;align-items:center;padding:14px 20px;flex-wrap:wrap}
+.logo{background:#fff;border-radius:9px;padding:6px 10px;display:block}.logo img{display:block;height:26px}
+.bar h1{color:#fff;font-size:1.35rem;font-weight:800;letter-spacing:-.02em}.bar p{font-size:.88rem}
+.bar nav{margin-left:auto;font-weight:600;font-size:.9rem}.bar nav a{color:#fff}
+main{max-width:1320px;margin:0 auto;padding:26px 20px 56px;display:grid;gap:52px}main>*{min-width:0}
+.lead{font-size:clamp(1.5rem,3vw,2.15rem);font-weight:800;color:var(--ink);letter-spacing:-.025em;line-height:1.2;max-width:30ch;text-wrap:balance}
+.sub{max-width:74ch;margin-top:8px}
+.note{font-size:.88rem;color:var(--mute);max-width:82ch;margin-top:8px}
+.goals{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:4px;margin:20px 0 14px}
+.goals button{border:0;border-radius:8px;min-height:56px;background:#fff;border:1px solid #cfcde0;font-weight:800;font-size:1.02rem;cursor:pointer;color:var(--ink);padding:0}
+.goals button.none{color:#6d6c8c;background:transparent;border-style:dashed;font-weight:600}
+.goals button[aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.ctl{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ctl b{color:var(--ink)}select{padding:10px;border:1px solid #c9c7dd;border-radius:10px;background:#fff;font-weight:600;min-height:44px;max-width:100%;flex:0 1 480px;min-width:0}
+.tog{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}.tog input{width:18px;height:18px;accent-color:var(--pink)}
+.app{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mapw{position:relative;min-height:640px}#map{position:absolute;inset:0;background:#e6ebf0;z-index:0}
+.leaflet-tile-pane{filter:saturate(.2) brightness(1.08)}.leaflet-container{font:inherit}
+.dl{background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;font-weight:700;font-size:.8rem;text-align:center;line-height:1.2;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 5px #fff}.dl .w{color:#fff;text-shadow:0 0 3px #0d366b,0 0 3px #0d366b,0 0 5px #0d366b}.dl:before{display:none}.dl b{font-size:.98rem;display:block;font-weight:800}
+.lg{position:absolute;left:12px;bottom:26px;z-index:500;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.8rem;box-shadow:0 6px 20px rgba(20,18,58,.14);max-width:270px}
+.lg .g{height:12px;border-radius:3px;margin:6px 0 4px;background:linear-gradient(90deg,#cde2fb,#6da7ec,#256abf,#0d366b)}.lg .e{display:flex;justify-content:space-between;gap:12px;color:var(--ink);font-weight:700}
+.lg .k{display:grid;gap:3px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.lg .k span{display:flex;gap:8px;align-items:center}
+.pt{width:13px;height:13px;border-radius:50%;background:var(--k);border:2px solid #fff;box-shadow:0 1px 4px rgba(20,18,58,.55);flex:none}.pt.b{border-radius:3px}.pt.w{border-radius:0;transform:rotate(45deg)}
+.pt.c{--k:#be185d}.pt.b{--k:#c2410c}.pt.w{--k:#14123a}
+.panel{padding:18px 20px 20px;border-left:1px solid var(--line);max-height:720px;overflow:auto}
+.panel .cap{font-size:.9rem;color:var(--mute);margin:3px 0 12px}
+.rk{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:6px 4px;border-radius:8px;text-align:left;cursor:pointer;min-height:38px}
+.rk:hover{background:var(--soft)}.rk[aria-pressed=true]{background:#eceafb}.rk span{font-weight:600;color:var(--ink);font-size:.9rem}.rk em{font-style:normal;font-weight:700;color:var(--ink);text-align:right}
+.trk{height:14px;position:relative;background:#eeeef6;border-radius:3px}.trk i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px;background:var(--bar)}.trk u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--pink)}
+.pf{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.pf .hd{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+table{border-collapse:collapse;width:100%;font-size:.88rem;background:#fff}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600;font-size:.84rem}td{color:var(--ink)}.n{text-align:right}td.n{white-space:nowrap}
+.pf td{padding:7px 8px 7px 0}.pf button.x{border:1px solid #c9c7dd;background:#fff;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;min-height:36px;font-size:.86rem}
+.st{font-weight:700;white-space:nowrap;font-size:.82rem}.st.a{color:#166534}.st.z{color:#9a3412}.st.e{color:var(--mute)}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 18px 10px;margin-top:16px}.tw th:first-child,.tw td:first-child{padding-left:0}
+.tw td:last-child,.tw th:last-child{padding-right:0}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:start}
+.cb{display:grid;grid-template-columns:118px minmax(0,1fr) 148px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:.89rem}.cb:first-of-type{border:0}.cb>b{color:var(--ink)}.cb em{font-style:normal;text-align:right;color:var(--ink);font-weight:600}.cb em small{display:block;font-weight:500;color:var(--mute);font-size:.78rem}
+.cb .p{display:grid;gap:2px}.cb .p i{display:block;height:9px;border-radius:0 4px 4px 0;min-width:2px}.cb .p i:first-child{background:var(--prev)}.cb .p i:last-child{background:var(--bar)}
+.key{display:flex;gap:16px;font-size:.84rem;flex-wrap:wrap;margin:8px 0 4px}.key span{display:flex;gap:7px;align-items:center}.key i{width:14px;height:9px;border-radius:2px}
+.rates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:18px 0 0;border-top:3px solid var(--ink)}.rates div{padding:12px 16px 12px 0}.rates b{display:block;font-size:1.95rem;font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.15}.rates span{display:block;font-size:.86rem;max-width:26ch}
+.fl{display:grid;gap:14px;margin:0;padding:0;list-style:none}.fl li b{color:var(--ink);display:block}
+.sl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:16px}.sl label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700;color:var(--ink)}.sl input{width:100%;accent-color:var(--pink);margin:12px 0 4px;height:28px}.sl output{font-size:1.3rem;font-weight:800;color:var(--pink)}
+.ticks{position:relative;height:22px;font-size:.8rem;color:var(--mute)}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tag{font-size:.78rem;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap;display:inline-block}.t1{background:#dcfce7;color:#14532d}.t2{background:#fef3c7;color:#713f12}.t3{background:#eceafb;color:#312e81}
+.pm td:first-child{min-width:150px;font-weight:700}.pm td:nth-child(2){min-width:230px}.pm td:nth-child(4),.pm td:nth-child(5){min-width:130px}.pm small{display:block;font-weight:500;color:var(--mute);font-size:.8rem}
+details{border-top:1px solid var(--line);padding:12px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:30px}details ul{margin:8px 0 0;padding-left:20px}details li{margin:5px 0;max-width:95ch;overflow-wrap:anywhere}
+.tip{position:fixed;z-index:2000;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:8px 11px;font-size:.84rem;max-width:260px;display:none}.tip b{display:block}
+.leaflet-popup-content{margin:12px 16px;font-size:.87rem}.leaflet-popup-content p{margin:3px 0}
+footer{background:#fff;border-top:1px solid var(--line);padding:22px 20px 34px;font-size:.87rem;color:var(--mute)}footer p{max-width:100ch;margin:0 auto 6px;max-width:1280px}
+@media(max-width:960px){#map{position:relative;inset:auto;height:62vh;min-height:420px}.lg{position:static!important;max-width:none!important;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 16px!important}.lg .k{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.app,.two{grid-template-columns:minmax(0,1fr)}.mapw{min-height:0}.panel{border-left:0;border-top:1px solid var(--line);max-height:none}.goals{grid-template-columns:repeat(9,minmax(0,1fr))}.goals button{min-height:46px}.rates{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{padding:12px 110px 12px 16px;position:relative}.bar p{display:none}.bar nav{margin-left:0;width:100%}main{padding:20px 16px 44px;gap:42px}}
+@media(max-width:520px){.goals{grid-template-columns:repeat(6,minmax(0,1fr))}.rk{grid-template-columns:104px minmax(0,1fr) 54px}.cb{grid-template-columns:96px minmax(0,1fr) 104px}.lg{max-width:190px;padding:8px 10px}.tw{padding:4px 12px 8px}.panel{padding:16px 14px}.dl{font-size:.7rem}.dl b{font-size:.82rem}}
+@media(max-width:700px){.pm thead{display:none}.pm,.pm tbody,.pm tr,.pm td{display:block}.pm td{border:0;padding:3px 0}.pm tr{border-bottom:1px solid var(--line);padding:12px 0;display:block}.pm td:before{content:attr(data-h);display:block;font-size:.78rem;color:var(--mute);font-weight:600}.pm td:first-child:before{display:none}.pm td:first-child{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><div class="bar"><a class="logo" href="./"><img src="AITraining2U.svg" alt="AITraining2U"></a><div><h1>Selangor SDG and recycling map</h1><p>UN Sustainable Development Goals and recycling by district, from public data.</p></div><nav><a href="https://www.aitraining2u.com/selangor">Selangor exercises</a></nav></div></header>
+<main>
+<section id="mapsec"><p class="lead">Where each Selangor district stands on the UN goals, and on recycling</p>
+<p class="sub">Pick a goal. Darker districts need more attention on that measure. Select a district to see all its measures against the Selangor figure.</p>
+<div class="goals" id="goals" role="group" aria-label="Sustainable Development Goals"></div>
+<div class="ctl"><b id="gname"></b><select id="ms" aria-label="Measure"></select><label class="tog"><input type="checkbox" id="pts" checked> <span>Show recycling points</span></label></div>
+<div class="app"><div class="mapw" aria-label="Map of Selangor districts"><div id="map"></div><div class="lg" id="lg"></div></div><div class="panel" id="panel" aria-live="polite"></div></div>
+</section>
+<section id="conflict"><h2>Official recycling rates run from 7.84% to 34.2%</h2><p class="sub">Each figure below was published by a government source. They use different years, weights and definitions, so no district ranking is safe until one formula is agreed.</p>
+<div class="rates"><div><b>34.2%</b><span>2023, DOSM from council returns to PLANMalaysia (MURNInets)</span></div><div><b>15%</b><span>to September 2025, State Assembly answer, November 2025</span></div><div><b>10.21%</b><span>first quarter of 2025, State Assembly answer, July 2025</span></div><div><b>9.3%</b><span>first quarter of 2026, State Assembly answer, April 2026</span></div><div><b>7.84%</b><span>full year 2025, State Assembly answer, April 2026</span></div></div>
+<div class="two"><ul class="fl"><li><b>Five councils sit at 42% to 43% in 2023</b><span>Petaling Jaya 42.0%, Hulu Selangor 42.0%, Ampang Jaya 42.3%, Kuala Langat 42.7% and Sepang 42.9%. Hulu Selangor, Ampang Jaya and Kuala Langat were under 9% a year earlier.</span></li><li><b>Some 2023 weights match an earlier year</b><span>DOSM’s 2023 weights for Subang Jaya, Kuala Selangor and Sabak Bernam equal, to the kilogram, the 2022 weights given to the State Assembly in March 2023.</span></li><li><b>Sepang’s 2023 weight differs eighteenfold</b><span>49,064 tonnes in DOSM’s table against 2,748 tonnes in a State Assembly answer.</span></li></ul><ul class="fl"><li><b>2024 has two totals</b><span>108,267 tonnes in the July 2025 answer, 146,037 tonnes in the April 2026 answer. Shah Alam alone moves from 6,012 to 14,189.</span></li><li><b>SELKitar has two totals up to February 2026</b><span>295,984 kg from 207,774 homes, or 6,647,248 kg from 421,517 homes. Both were given at the same Assembly sitting. The larger figure may include older council schemes.</span></li><li><b>Waste collected also differs</b><span>Petaling Jaya reported 255,245 tonnes for 2023 to the Assembly. DOSM’s table has 134,010 tonnes, and counts household waste only.</span></li></ul></div></section>
+<section id="councils"><h2>Subang Jaya collects half of Selangor’s recorded recyclables</h2><p class="sub">Tonnes reported by the 12 councils to the State Assembly in April 2026. Klang rose more than eightfold in one year, and the answer gives no reason.</p>
+<div class="two"><div><div class="key"><span><i style="background:var(--prev)"></i><span>2024 tonnes</span></span><span><i style="background:var(--bar)"></i><span>2025 tonnes</span></span></div><div id="cb"></div></div><div class="tw" style="margin-top:0"><table><thead><tr><th>Council</th><th class="n">Jan–Mar 2026 tonnes</th><th class="n">2025 estimated rate</th><th class="n">2023 rate, MURNInets</th></tr></thead><tbody id="ct"></tbody></table></div></div>
+<p class="note">Estimated rate is 2025 Assembly tonnes divided by those tonnes plus the waste each council collected in 2023. The council figures add up to the published state total.</p></section>
+<section id="gap"><h2>What it would take to reach the target</h2><p class="sub">The state’s targets are 20% in 2026 and 30% by 2035. Move the slider to see the extra tonnes each district would have to recover if total waste stays the same.</p>
+<div class="sl"><label for="tg"><span>Target recycling rate</span><output id="tgo">30%</output></label><input type="range" id="tg" min="10" max="40" value="30"><div class="ticks"><span style="left:33.3%">20% (2026)</span><span style="left:66.6%">30% (2035)</span></div><div class="tw" style="border:0;padding:0"><table><thead><tr><th>District</th><th class="n">Estimated now</th><th class="n">Extra tonnes a year</th><th class="n">Extra kg per person a week</th></tr></thead><tbody id="gt"></tbody></table></div></div>
+<p class="note">A planning estimate that starts from the 9.7% this method gives for Selangor, not the 7.84% the state reported, because the two use different waste totals.</p></section>
+<section id="metrics"><h2>Proposed recycling metrics</h2><p class="sub">Twelve measures a council could report every month. Targets marked “proposed” are ours; the rest are the state’s.</p>
+<div class="tw"><table class="pm"><thead><tr><th>Metric</th><th>How to calculate it</th><th>SDG</th><th>Today</th><th>Target</th><th>Data status</th></tr></thead><tbody id="pm"></tbody></table></div></section>
+<section id="sdgm"><h2>Proposed SDG metrics for the gaps</h2><p class="sub">Goals 2, 9, 13 and 14 have no current public figure for each district that we could find. These are the measures we would ask for first, plus river quality for goal 6.</p>
+<div class="tw"><table class="pm"><thead><tr><th>Metric</th><th>How to calculate it</th><th>SDG</th><th>Today</th><th>Who holds it</th><th>Data status</th></tr></thead><tbody id="gm"></tbody></table></div></section>
+<section id="method"><h2>Method, sources and downloads</h2>
+<p class="sub"><a href="selangor-sdg-district-data.csv" download>District SDG data (CSV)</a> · <a href="selangor-council-recycling.csv" download>Council recycling data (CSV)</a></p>
+<div style="margin-top:14px"><details open><summary>Sources</summary><ul id="src"></ul></details>
+<details><summary>How councils map to districts</summary><p class="note">Shah Alam, Petaling Jaya and Subang Jaya are counted in Petaling; Ampang Jaya and Kajang in Hulu Langat; Selayang in Gombak. Shah Alam also extends into Klang and Ampang Jaya into Gombak, so those district totals are approximate.</p></details>
+<details><summary>What to be careful with</summary><ul><li>This page uses the newest figures we could open. DOSM’s 2024 Selangor SDG report exists, but its site refuses automated downloads, so 2023 tables are used where no newer open file exists.</li><li>Darker means further from the best district on that measure, not failing a UN target.</li><li>Survey figures for small districts such as Sabak Bernam carry wide margins.</li><li>Recycling points are a sample: the state counts 347 facilities and has not published their locations. Points come from OpenStreetMap, KDEB Waste Management and one State Assembly answer. Ones marked approximate show the street or area.</li><li>An empty area on the map means no point was listed there, not that there is none. Call before you go.</li></ul></details></div></section>
+</main>
+<footer><p>Independent analysis of public records by AITraining2U. Not an official state, DOSM or United Nations document. Data read on 1 December 2026.</p><p>Map data © OpenStreetMap contributors. The content of this page has not been approved by the United Nations and does not reflect its views.</p></footer>
+<div class="tip" id="tip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
